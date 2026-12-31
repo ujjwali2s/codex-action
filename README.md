@@ -169,6 +169,17 @@ step. Keep the files those steps load outside Codex's writable paths. See
 | `allow-bots`             | Allow runs triggered by trusted GitHub bot accounts (`github-actions[bot]`) to bypass the write-access check.                                  | `false`     |
 | `allow-bot-users`        | List of GitHub bot usernames that can bypass the write-access check. `*` is not supported; list trusted bots explicitly.                       | `""`        |
 
+### Web search with `codex-args`
+
+The action passes `codex-args` after `codex exec`. Check `codex exec --help` for the CLI version
+your workflow installs. For example, with Codex CLI 0.180.0, use `codex-args: '["--web-search", "live"]'`
+to request live search. That version rejects `--search` after `exec`.
+
+Search availability also depends on the model, provider, and endpoint. The
+[Responses proxy in 0.180.0](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/responses-api-proxy/src/lib.rs#L234-L240)
+only forwards `POST /v1/responses`. Models that require a separate search endpoint cannot use
+standalone web search through that proxy.
+
 ## Permission profiles
 
 Codex permission profiles independently describe filesystem and network access. For workflows that
@@ -188,7 +199,7 @@ configured unprivileged user when selecting a profile.
 
 For backward compatibility, omitting both `permission-profile` and `sandbox` still runs Codex with
 the legacy `workspace-write` sandbox. Existing callers that set `sandbox` continue to use the legacy
-model. Existing `codex-args` such as `--search`, `--ephemeral`, `--model`, benign `-c` overrides
+model. Existing `codex-args` such as `--ephemeral`, `--model`, benign `-c` overrides
 (including `model_reasoning_effort` and `service_tier`), and `--enable use_legacy_landlock` remain
 supported. Protected runs reject overrides that change permissions, trust, model providers, or
 command execution; alternate configuration profiles; additional writable directories; and conflicting

@@ -501,6 +501,17 @@ test("preserves shell-style safe options and benign configuration overrides", ()
   assert.deepEqual(capturedArgs.slice(-extraArgs.length - 2, -2), extraArgs);
 });
 
+test("forwards the web search mode to exec while keeping the read-only sandbox", () => {
+  const { result, capturedArgs } = runCodexExecWithFakeCodex({
+    safetyStrategy: "read-only",
+    extraArgs: '["--web-search", "live"]',
+  });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(capturedArgs[0], "exec");
+  assert.deepEqual(capturedArgs.slice(-4), ["--web-search", "live", "--sandbox", "read-only"]);
+});
+
 test("preserves compatible feature flags and benign protected config overrides", () => {
   const extraArgs = [
     "--enable",
